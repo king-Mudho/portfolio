@@ -1,5 +1,16 @@
 // All portfolio content lives here, so updating the site means editing one file.
 
+export const about = [
+  "I'm a software engineer from Harare and the founder of MudhoTech Solutions. I build complete systems, from the first specification to a deployed product, for schools, businesses, farmers and research teams.",
+  'My work spans AI (a bean-disease detector with 96.9% accuracy), national research platforms, billing and HR systems, and supply-chain tools. I work mostly with React, Next.js, Django, Spring Boot and Flutter, and I care about tested, secure software that works on real networks and devices.',
+];
+
+export const stats = [
+  { value: 17, suffix: '+', label: 'Projects Built' },
+  { value: 5, suffix: '', label: 'Industries Served' },
+  { value: 2, suffix: '', label: 'Live Platforms' },
+];
+
 export const profile = {
   name: 'Daniel Simbarashe Mudhombozi',
   shortName: 'Daniel Mudhombozi',
@@ -30,6 +41,8 @@ export interface Project {
   highlights: string[];
   repo?: string;
   live?: string;
+  /** Screenshot in public/projects/. Without one, an illustration is drawn. */
+  image?: string;
   isPrivate?: boolean;
   featured?: boolean;
   metric?: { value: string; label: string };
@@ -74,6 +87,7 @@ export const projects: Project[] = [
     ],
     repo: gh('Digital_Respondent_Portal'),
     live: 'https://research.agribizframework.com',
+    image: 'projects/respondent-portal.png',
     featured: true,
     metric: { value: '800', label: 'organisations managed' },
   },
@@ -94,6 +108,7 @@ export const projects: Project[] = [
     ],
     repo: gh('Agribusiness_bankability'),
     live: 'https://agribizframework.com',
+    image: 'projects/abi.png',
     featured: true,
     metric: { value: '24 → 1', label: 'questions to one score' },
   },

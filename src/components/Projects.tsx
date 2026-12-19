@@ -1,123 +1,120 @@
-import { useMemo, useState } from 'react';
-import { ArrowUpRight, Lock, Search, X } from 'lucide-react';
-import { domains, projects } from '../data/content';
-import { domainIcon } from '../data/icons';
-import Section from './Section';
+import { ExternalLink, Github, Lock } from 'lucide-react';
+import { profile, projects, type Project } from '../data/content';
+import ProjectVisual from './ProjectVisual';
 
-export default function Projects({ onOpen }: { onOpen: (slug: string) => void }) {
-  const [filter, setFilter] = useState<string>('All');
-  const [query, setQuery] = useState('');
-
-  const list = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return projects.filter(
-      (p) =>
-        (filter === 'All' || p.domain === filter) &&
-        (!q || [p.title, p.tagline, p.summary, p.domain, ...p.stack].join(' ').toLowerCase().includes(q)),
-    );
-  }, [filter, query]);
-
-  const counts = (d: string) => (d === 'All' ? projects.length : projects.filter((p) => p.domain === d).length);
-  const reset = () => {
-    setQuery('');
-    setFilter('All');
-  };
+export default function Projects() {
+  const featured = projects.filter((p) => p.featured);
+  const others = projects.filter((p) => !p.featured);
 
   return (
-    <Section
-      id="projects"
-      index="02"
-      eyebrow="All projects"
-      title="Everything I've built."
-      intro="Filter by industry or search by technology. Public repositories link to their code; client and company systems are marked private."
-    >
-      <div className="reveal sticky top-16 z-20 -mx-5 mb-8 flex flex-col gap-3 border-b border-line bg-bg/85 px-5 py-3 backdrop-blur-xl sm:mx-0 sm:rounded-2xl sm:border sm:px-3 xl:flex-row xl:items-center xl:justify-between">
-        <div className="-mx-5 flex gap-1.5 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filter by industry">
-          {['All', ...domains].map((d) => (
-            <button
-              key={d}
-              aria-pressed={filter === d}
-              onClick={() => setFilter(d)}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm transition ${
-                filter === d ? 'bg-ink text-bg' : 'text-muted hover:bg-ink/[.06] hover:text-ink'
-              }`}
-            >
-              {d} <span className="ml-0.5 font-mono text-[11px] opacity-60">{counts(d)}</span>
-            </button>
+    <section id="projects" className="section">
+      <div className="container-site">
+        <h2 className="section-title reveal">Featured Projects</h2>
+
+        <div className="mt-12 grid gap-8 md:grid-cols-2">
+          {featured.map((p) => (
+            <FeaturedCard key={p.slug} p={p} />
           ))}
         </div>
-        <label className="relative block sm:max-w-xs xl:w-72">
-          <span className="sr-only">Search projects</span>
-          <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search: Django, Flutter, AI…"
-            className="w-full rounded-full border border-line bg-surface py-2 pl-10 pr-9 text-sm outline-none transition placeholder:text-muted focus:border-accent [&::-webkit-search-cancel-button]:hidden"
-          />
-          {query && (
-            <button onClick={() => setQuery('')} aria-label="Clear search" className="absolute right-2.5 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-ink/10 hover:text-ink">
-              <X size={13} />
-            </button>
-          )}
-        </label>
-      </div>
 
-      <p className="sr-only" aria-live="polite">
-        {list.length} projects shown
-      </p>
-
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {list.map((p) => {
-          const Icon = domainIcon[p.domain];
-          return (
-            <li key={p.slug} className="animate-rise">
-              <button
-                onClick={() => onOpen(p.slug)}
-                className="card group flex h-full w-full flex-col p-6 text-left transition duration-300 hover:-translate-y-1 hover:border-ink/25 hover:shadow-[0_20px_50px_-30px_rgb(0_0_0/.45)]"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-ink/[.05] text-muted transition group-hover:bg-accent group-hover:text-accent-ink">
-                    <Icon size={18} />
+        <h3 className="reveal mt-20 text-center text-2xl font-bold">More Projects</h3>
+        <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {others.map((p) => (
+            <li key={p.slug} className="reveal card flex flex-col p-6 transition hover:-translate-y-1 hover:border-white/25">
+              <div className="flex items-start justify-between gap-3">
+                <h4 className="text-lg font-semibold">{p.title}</h4>
+                <Links p={p} compact />
+              </div>
+              <p className="mt-2 flex-1 text-[15px] leading-relaxed text-white/70">{p.tagline}</p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {p.stack.slice(0, 3).map((s) => (
+                  <span key={s} className="rounded-full bg-white/[.08] px-3 py-1 text-xs font-medium text-white/80">
+                    {s}
                   </span>
-                  <span className="flex items-center gap-1.5">
-                    {p.live && <span className="chip !border-accent/40 !py-0.5 !text-accent">Live</span>}
-                    {p.featured && <span className="chip !py-0.5">Featured</span>}
-                    {p.isPrivate && (
-                      <span className="chip !py-0.5">
-                        <Lock size={10} className="mr-1" /> Private
-                      </span>
-                    )}
-                  </span>
-                </div>
-                <h3 className="mt-5 flex items-start justify-between gap-2 text-xl font-medium tracking-tight">
-                  {p.title}
-                  <ArrowUpRight size={16} className="mt-1 shrink-0 text-muted transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
-                </h3>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{p.tagline}</p>
-                <div className="mt-6 flex flex-wrap gap-1.5">
-                  {p.stack.slice(0, 4).map((s) => (
-                    <span key={s} className="rounded-md bg-ink/[.05] px-2 py-1 font-mono text-[11px] text-muted">
-                      {s}
-                    </span>
-                  ))}
-                  {p.stack.length > 4 && <span className="px-1 py-1 font-mono text-[11px] text-muted">+{p.stack.length - 4}</span>}
-                </div>
-              </button>
+                ))}
+              </div>
             </li>
-          );
-        })}
-      </ul>
+          ))}
+        </ul>
 
-      {list.length === 0 && (
-        <div className="card p-10 text-center">
-          <p className="text-muted">Nothing matches "{query}" in {filter === 'All' ? 'any industry' : filter}.</p>
-          <button onClick={reset} className="btn-ghost mt-5">
-            Clear filters
-          </button>
+        <div className="reveal mt-12 text-center">
+          <a href={profile.github} target="_blank" rel="noopener noreferrer" className="btn-outline">
+            <Github size={18} /> See everything on GitHub
+          </a>
         </div>
+      </div>
+    </section>
+  );
+}
+
+function FeaturedCard({ p }: { p: Project }) {
+  return (
+    <article className="reveal card group flex flex-col overflow-hidden transition duration-300 hover:-translate-y-1.5 hover:border-white/25 hover:shadow-[0_25px_50px_-20px_rgb(0_0_0/.8)]">
+      <div className="aspect-[16/10] overflow-hidden border-b border-white/10 bg-white">
+        {p.image ? (
+          <img
+            src={`${import.meta.env.BASE_URL}${p.image}`}
+            alt={`Screenshot of ${p.title}`}
+            loading="lazy"
+            className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.04]"
+          />
+        ) : (
+          <div className="h-full bg-[#141414]">
+            <ProjectVisual p={p} />
+          </div>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col p-7">
+        <div className="flex items-start justify-between gap-4">
+          <h3 className="text-2xl font-bold">{p.title}</h3>
+          {p.live && <span className="mt-1 shrink-0 rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-black">LIVE</span>}
+        </div>
+        <p className="mt-3 flex-1 leading-relaxed text-white/75">{p.summary}</p>
+        <div className="mt-6 flex flex-wrap gap-2">
+          {p.stack.slice(0, 5).map((s) => (
+            <span key={s} className="rounded-full border border-white/10 bg-white/[.08] px-3.5 py-1.5 text-sm font-medium text-white/85">
+              {s}
+            </span>
+          ))}
+        </div>
+        <div className="mt-7 border-t border-white/10 pt-5">
+          <Links p={p} />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function Links({ p, compact = false }: { p: Project; compact?: boolean }) {
+  if (compact) {
+    return (
+      <div className="flex shrink-0 gap-2 text-white/60">
+        {p.live && (
+          <a href={p.live} target="_blank" rel="noopener noreferrer" aria-label={`${p.title} live site`} className="hover:text-white">
+            <ExternalLink size={18} />
+          </a>
+        )}
+        {p.repo && (
+          <a href={p.repo} target="_blank" rel="noopener noreferrer" aria-label={`${p.title} on GitHub`} className="hover:text-white">
+            <Github size={18} />
+          </a>
+        )}
+        {p.isPrivate && <Lock size={16} aria-label="Private repository" className="mt-0.5" />}
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-wrap gap-5 text-sm font-semibold">
+      {p.live && (
+        <a href={p.live} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 transition hover:text-white/70">
+          <ExternalLink size={17} /> Live Demo
+        </a>
       )}
-    </Section>
+      {p.repo && (
+        <a href={p.repo} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 transition hover:text-white/70">
+          <Github size={17} /> Source Code
+        </a>
+      )}
+    </div>
   );
 }
