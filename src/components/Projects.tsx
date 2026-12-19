@@ -108,7 +108,7 @@ function FeaturedCard({ p, index }: { p: Project; index: number }) {
         )}
 
         {/* Hover / focus overlay with the project's actions. */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/70 p-6 opacity-0 backdrop-blur-sm transition duration-300 group-focus-within:opacity-100 group-hover:opacity-100">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/70 [@media(hover:none)]:hidden p-6 opacity-0 backdrop-blur-sm transition duration-300 group-focus-within:opacity-100 group-hover:opacity-100">
           {p.metric && (
             <p className="translate-y-3 text-center transition duration-300 group-focus-within:translate-y-0 group-hover:translate-y-0">
               <span className="block text-4xl font-bold">{p.metric.value}</span>

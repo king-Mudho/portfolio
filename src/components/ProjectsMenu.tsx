@@ -13,6 +13,8 @@ export default function ProjectsMenu({ active }: { active: boolean }) {
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState(featured[0].slug);
   const closeTimer = useRef<number>();
+  // Set when Escape returns focus to the link, so that focus doesn't reopen the menu.
+  const skipFocusOpen = useRef(false);
   const wrapRef = useRef<HTMLLIElement>(null);
   const preview = featured.find((p) => p.slug === hovered) ?? featured[0];
 
@@ -29,6 +31,7 @@ export default function ProjectsMenu({ active }: { active: boolean }) {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        skipFocusOpen.current = true;
         setOpen(false);
         wrapRef.current?.querySelector<HTMLElement>('a')?.focus();
       }
@@ -48,7 +51,10 @@ export default function ProjectsMenu({ active }: { active: boolean }) {
       className="relative"
       onMouseEnter={show}
       onMouseLeave={hide}
-      onFocus={show}
+      onFocus={() => {
+        if (skipFocusOpen.current) skipFocusOpen.current = false;
+        else show();
+      }}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && hide()}
     >
       <a
@@ -123,8 +129,10 @@ export default function ProjectsMenu({ active }: { active: boolean }) {
                 <img key={preview.slug} src={`${base}${preview.image}`} alt="" className="h-full w-full animate-fade object-cover object-top" />
               ) : (
                 // Drawn at full size, then scaled down to fit the small preview.
-                <div key={preview.slug} className="h-[133.4%] w-[133.4%] origin-top-left animate-fade scale-75">
-                  <ProjectVisual p={preview} />
+                <div key={preview.slug} className="h-full animate-fade">
+                  <div className="h-[200%] w-[200%] origin-top-left scale-50">
+                    <ProjectVisual p={preview} />
+                  </div>
                 </div>
               )}
             </div>

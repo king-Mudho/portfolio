@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ChevronDown, MapPin } from 'lucide-react';
 import { profile } from '../data/content';
 
 const photo = `${import.meta.env.BASE_URL}profile.jpg`;
@@ -11,6 +12,18 @@ export default function Hero() {
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_35rem_at_50%_0%,rgb(255_255_255/.07),transparent_70%)]" aria-hidden />
 
       <div className="container-site relative text-center">
+        <div className="reveal mb-7 flex flex-wrap items-center justify-center gap-3 text-sm">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.06] px-4 py-1.5 font-medium">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+            </span>
+            Available for work
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-white/60">
+            <MapPin size={14} /> {profile.location}
+          </span>
+        </div>
         <h1 className="reveal text-4xl font-bold tracking-tight sm:text-6xl">Hi, I'm {profile.shortName}</h1>
         <p className="reveal mt-5 text-xl font-semibold text-white/90 sm:text-2xl" style={{ transitionDelay: '100ms' }}>
           Full-Stack Software Engineer & Founder of {profile.company}
@@ -41,6 +54,15 @@ export default function Hero() {
           </div>
         </div>
       </div>
+
+      <a
+        href="#about"
+        aria-label="Scroll to About"
+        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-xs font-medium text-white/50 transition hover:text-white sm:flex"
+      >
+        Scroll
+        <ChevronDown size={18} className="animate-bob" />
+      </a>
     </section>
   );
 }
