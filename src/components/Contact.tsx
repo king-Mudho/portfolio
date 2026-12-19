@@ -1,251 +1,144 @@
-import { useState } from 'react';
-import { Mail, Linkedin, Github, Send, CheckCircle } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { ArrowUpRight, Check, Copy, Github, Linkedin, Loader2, Mail, Send } from 'lucide-react';
+import { profile } from '../data/content';
+import Section from './Section';
+
+type Status = 'idle' | 'sending' | 'sent' | 'error';
+
+const field =
+  'w-full rounded-xl border border-line bg-bg px-4 py-3 text-[15px] outline-none transition placeholder:text-muted/70 focus:border-accent focus:ring-4 focus:ring-accent/15';
 
 export default function Contact() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: ''
-  });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
+  const [status, setStatus] = useState<Status>('idle');
+  const [copied, setCopied] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setIsSubmitting(true);
-
+    const form = e.currentTarget;
+    setStatus('sending');
     try {
-      const response = await fetch('https://formspree.io/f/xwpkloaj', {
+      const res = await fetch(profile.formspree, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(formData)
+        headers: { Accept: 'application/json' },
+        body: new FormData(form),
       });
-
-      if (response.ok) {
-        setShowSuccess(true);
-        setFormData({ name: '', email: '', subject: '', message: '' });
-        setTimeout(() => setShowSuccess(false), 5000);
-      }
-    } catch (error) {
-      console.error('Form submission error:', error);
-    } finally {
-      setIsSubmitting(false);
+      if (!res.ok) throw new Error(String(res.status));
+      form.reset();
+      setStatus('sent');
+    } catch {
+      setStatus('error');
     }
-  };
+  }
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
-  };
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${profile.email}`;
+    }
+  }
+
+  const channels = [
+    { icon: Linkedin, label: 'LinkedIn', value: 'in/danymudho', href: profile.linkedin },
+    { icon: Github, label: 'GitHub', value: `@${profile.githubUser}`, href: profile.github },
+  ];
 
   return (
-    <section id="contact" className="min-h-screen py-20 bg-white dark:bg-gray-800">
-      <div className="container mx-auto px-4 lg:px-8">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl md:text-5xl font-bold mb-4 dark:text-white text-gray-900">
-              Get In Touch
-            </h2>
-            <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-              Have a project in mind or want to discuss opportunities? I'd love to hear from you!
+    <Section
+      id="contact"
+      index="05"
+      eyebrow="Contact"
+      title={
+        <>
+          Let's build <span className="font-serif font-normal italic text-accent">something useful</span>.
+        </>
+      }
+      intro="Full-time roles, contract work or a product you want built: tell me about it and I'll reply within a day or two."
+    >
+      <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
+        <div className="reveal flex flex-col gap-4">
+          <div className="card p-7">
+            <p className="eyebrow flex items-center gap-2">
+              <Mail size={13} /> Email
             </p>
+            <a href={`mailto:${profile.email}`} className="mt-3 block break-all text-2xl font-medium tracking-tight transition hover:text-accent">
+              {profile.email}
+            </a>
+            <button onClick={copyEmail} className="btn-ghost mt-5 !px-4 !py-2 text-xs">
+              {copied ? <Check size={14} className="text-accent" /> : <Copy size={14} />}
+              {copied ? 'Copied' : 'Copy address'}
+            </button>
           </div>
-
-          <div className="grid lg:grid-cols-2 gap-12">
-            <div>
-              <div className="bg-gradient-to-br from-teal-50 to-blue-50 dark:from-gray-900 dark:to-gray-800 rounded-2xl p-8 shadow-xl border border-teal-100 dark:border-gray-700 mb-8">
-                <h3 className="text-2xl font-bold dark:text-white text-gray-900 mb-6">
-                  Contact Information
-                </h3>
-
-                <div className="space-y-6">
-                  <a
-                    href="mailto:danymudho@gmail.com"
-                    className="flex items-start gap-4 group"
-                  >
-                    <div className="p-3 bg-white dark:bg-gray-800 rounded-lg shadow-md group-hover:shadow-lg transition-shadow">
-                      <Mail className="text-teal-600 dark:text-teal-400" size={24} />
-                    </div>
-                    <div>
-                      <p className="font-semibold dark:text-white text-gray-900">Email</p>
-                      <p className="text-gray-600 dark:text-gray-400 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
-                        danymudho@gmail.com
-                      </p>
-                    </div>
-                  </a>
-
-                  <a
-                    href="https://linkedin.com/in/danymudho"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-start gap-4 group"
-                  >
-                    <div className="p-3 bg-white dark:bg-gray-800 rounded-lg shadow-md group-hover:shadow-lg transition-shadow">
-                      <Linkedin className="text-blue-600 dark:text-blue-400" size={24} />
-                    </div>
-                    <div>
-                      <p className="font-semibold dark:text-white text-gray-900">LinkedIn</p>
-                      <p className="text-gray-600 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                        linkedin.com/in/danymudho
-                      </p>
-                    </div>
-                  </a>
-
-                  <a
-                    href="https://github.com/king-Mudho"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-start gap-4 group"
-                  >
-                    <div className="p-3 bg-white dark:bg-gray-800 rounded-lg shadow-md group-hover:shadow-lg transition-shadow">
-                      <Github className="text-gray-800 dark:text-gray-300" size={24} />
-                    </div>
-                    <div>
-                      <p className="font-semibold dark:text-white text-gray-900">GitHub</p>
-                      <p className="text-gray-600 dark:text-gray-400 group-hover:text-gray-800 dark:group-hover:text-gray-300 transition-colors">
-                        github.com/king-Mudho
-                      </p>
-                    </div>
-                  </a>
-                </div>
-              </div>
-
-              <div className="bg-gradient-to-br from-blue-50 to-purple-50 dark:from-gray-900 dark:to-gray-800 rounded-2xl p-8 shadow-xl border border-blue-100 dark:border-gray-700">
-                <h3 className="text-2xl font-bold dark:text-white text-gray-900 mb-4">
-                  Open to Opportunities
-                </h3>
-                <p className="text-gray-600 dark:text-gray-300 mb-4">
-                  I'm currently available for:
-                </p>
-                <ul className="space-y-2 text-gray-600 dark:text-gray-300">
-                  <li className="flex items-start gap-2">
-                    <span className="text-teal-500 mt-1">•</span>
-                    Full-time software engineering roles
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-teal-500 mt-1">•</span>
-                    Contract/freelance projects
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-teal-500 mt-1">•</span>
-                    Technical consulting
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-teal-500 mt-1">•</span>
-                    Speaking engagements
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            <div>
-              <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-900 rounded-2xl p-8 shadow-xl border border-gray-200 dark:border-gray-700">
-                <h3 className="text-2xl font-bold dark:text-white text-gray-900 mb-6">
-                  Send a Message
-                </h3>
-
-                {showSuccess && (
-                  <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg flex items-center gap-3">
-                    <CheckCircle className="text-green-600 dark:text-green-400" size={24} />
-                    <p className="text-green-800 dark:text-green-300 font-medium">
-                      Message sent successfully! I'll get back to you soon.
-                    </p>
-                  </div>
-                )}
-
-                <div className="space-y-6">
-                  <div>
-                    <label htmlFor="name" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                      Your Name *
-                    </label>
-                    <input
-                      type="text"
-                      id="name"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      required
-                      className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 dark:focus:ring-teal-400 focus:border-transparent outline-none transition-all"
-                      placeholder="John Doe"
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="email" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                      Email Address *
-                    </label>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      required
-                      className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 dark:focus:ring-teal-400 focus:border-transparent outline-none transition-all"
-                      placeholder="john@example.com"
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="subject" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                      Subject *
-                    </label>
-                    <input
-                      type="text"
-                      id="subject"
-                      name="subject"
-                      value={formData.subject}
-                      onChange={handleChange}
-                      required
-                      className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 dark:focus:ring-teal-400 focus:border-transparent outline-none transition-all"
-                      placeholder="Project Inquiry"
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="message" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                      Message *
-                    </label>
-                    <textarea
-                      id="message"
-                      name="message"
-                      value={formData.message}
-                      onChange={handleChange}
-                      required
-                      rows={6}
-                      className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 dark:focus:ring-teal-400 focus:border-transparent outline-none transition-all resize-none"
-                      placeholder="Tell me about your project..."
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-teal-500 to-blue-500 text-white px-8 py-4 rounded-lg font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        Sending...
-                      </>
-                    ) : (
-                      <>
-                        <Send size={20} />
-                        Send Message
-                      </>
-                    )}
-                  </button>
-                </div>
-              </form>
-            </div>
+          {channels.map(({ icon: Icon, label, value, href }) => (
+            <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="card group flex items-center gap-4 p-5 transition hover:border-ink/25">
+              <span className="grid h-11 w-11 place-items-center rounded-xl bg-ink/[.05]">
+                <Icon size={18} />
+              </span>
+              <span className="flex-1">
+                <span className="block text-xs text-muted">{label}</span>
+                <span className="block font-medium">{value}</span>
+              </span>
+              <ArrowUpRight size={16} className="text-muted transition group-hover:text-accent" />
+            </a>
+          ))}
+          <div className="card p-5 text-sm text-muted">
+            <span className="text-ink">{profile.location}</span> · CAT (UTC+2) · works remotely
           </div>
         </div>
+
+        <form onSubmit={onSubmit} className="reveal card p-7 sm:p-9" noValidate={false}>
+          {status === 'sent' ? (
+            <div className="flex h-full min-h-[22rem] flex-col items-center justify-center text-center" role="status">
+              <span className="grid h-14 w-14 place-items-center rounded-full bg-accent text-accent-ink">
+                <Check size={24} />
+              </span>
+              <h3 className="mt-6 text-2xl font-medium">Message sent</h3>
+              <p className="mt-2 text-muted">Thanks for getting in touch. I'll reply soon.</p>
+              <button type="button" onClick={() => setStatus('idle')} className="btn-ghost mt-6">
+                Send another
+              </button>
+            </div>
+          ) : (
+            <div className="grid gap-5">
+              <div className="grid gap-5 sm:grid-cols-2">
+                <label className="grid gap-2 text-sm">
+                  Name
+                  <input name="name" required autoComplete="name" className={field} placeholder="Your name" />
+                </label>
+                <label className="grid gap-2 text-sm">
+                  Email
+                  <input name="email" type="email" required autoComplete="email" className={field} placeholder="you@company.com" />
+                </label>
+              </div>
+              <label className="grid gap-2 text-sm">
+                What's it about?
+                <select name="subject" className={field} defaultValue="A full-time role">
+                  <option>A full-time role</option>
+                  <option>A contract or freelance project</option>
+                  <option>Building a product with MudhoTech</option>
+                  <option>Something else</option>
+                </select>
+              </label>
+              <label className="grid gap-2 text-sm">
+                Message
+                <textarea name="message" required rows={6} className={`${field} resize-y`} placeholder="Tell me about the project, the timeline and the team." />
+              </label>
+              <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
+              {status === 'error' && (
+                <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600 dark:text-red-300" role="alert">
+                  The message didn't go through. Please try again, or email me at {profile.email}.
+                </p>
+              )}
+              <button type="submit" disabled={status === 'sending'} className="btn-primary w-full !py-3.5 disabled:opacity-60">
+                {status === 'sending' ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
+                {status === 'sending' ? 'Sending…' : 'Send message'}
+              </button>
+            </div>
+          )}
+        </form>
       </div>
-    </section>
+    </Section>
   );
 }

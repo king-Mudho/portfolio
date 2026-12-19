@@ -1,285 +1,161 @@
-import { useState } from 'react';
-import { Github, ExternalLink, X } from 'lucide-react';
-
-interface Project {
-  id: number;
-  title: string;
-  description: string;
-  fullDescription: string;
-  category: 'Enterprise' | 'Personal' | 'Backend' | 'Frontend';
-  techStack: string[];
-  githubUrl: string;
-  features: string[];
-}
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpRight, Check, Lock, Search, X } from 'lucide-react';
+import { domains, projects, type Project } from '../data/content';
+import ProjectLinks from './ProjectLinks';
+import Section from './Section';
 
 export default function Projects() {
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [filter, setFilter] = useState<string>('All');
+  const [query, setQuery] = useState('');
+  const [selected, setSelected] = useState<Project | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
-  const projects: Project[] = [
-    {
-      id: 1,
-      title: 'MELSOFT School Management System',
-      description: 'Comprehensive school administration platform managing students, staff, academics, and finances.',
-      fullDescription: 'A complete enterprise solution for educational institutions, handling everything from student enrollment to financial reporting.',
-      category: 'Enterprise',
-      techStack: ['Django', 'PostgreSQL', 'React', 'Redis', 'Docker'],
-      githubUrl: 'https://github.com/king-Mudho',
-      features: [
-        'Student & staff management with role-based access',
-        'Academic records and grading system',
-        'Fee management and financial reporting',
-        'Timetable scheduling and resource allocation',
-        'Parent portal for real-time updates',
-        'Automated report generation'
-      ]
-    },
-    {
-      id: 2,
-      title: 'Real Estate Management System',
-      description: 'Property management platform for listings, bookings, and tenant management.',
-      fullDescription: 'Modern real estate solution streamlining property listings, tenant relationships, and financial transactions.',
-      category: 'Enterprise',
-      techStack: ['Django', 'PostgreSQL', 'Bootstrap', 'jQuery'],
-      githubUrl: 'https://github.com/king-Mudho',
-      features: [
-        'Property listing management with media galleries',
-        'Tenant application and screening workflow',
-        'Lease agreement generation and tracking',
-        'Rent payment tracking and reminders',
-        'Maintenance request system',
-        'Financial reporting and analytics'
-      ]
-    },
-    {
-      id: 3,
-      title: 'Payroll & HR Management System',
-      description: 'Automated payroll processing and comprehensive HR management solution.',
-      fullDescription: 'Enterprise HR platform automating payroll, leave management, and employee lifecycle management.',
-      category: 'Enterprise',
-      techStack: ['Django', 'MySQL', 'Celery', 'React', 'Chart.js'],
-      githubUrl: 'https://github.com/king-Mudho',
-      features: [
-        'Automated payroll calculation with tax deductions',
-        'Leave management with approval workflows',
-        'Employee onboarding and offboarding',
-        'Performance review system',
-        'Attendance tracking and biometric integration',
-        'Payslip generation and distribution'
-      ]
-    },
-    {
-      id: 4,
-      title: 'Legal Practice Management System',
-      description: 'Case management and document automation for law firms.',
-      fullDescription: 'Specialized legal software for managing cases, clients, billing, and legal documents.',
-      category: 'Enterprise',
-      techStack: ['Django', 'PostgreSQL', 'Elasticsearch', 'Vue.js'],
-      githubUrl: 'https://github.com/king-Mudho',
-      features: [
-        'Case management with milestone tracking',
-        'Client relationship management',
-        'Document automation and templates',
-        'Time tracking and billing',
-        'Court date calendar and reminders',
-        'Secure document storage and sharing'
-      ]
-    },
-    {
-      id: 5,
-      title: 'School Timetable Generator',
-      description: 'Intelligent algorithm-based timetable scheduling system for educational institutions.',
-      fullDescription: 'Smart scheduling solution using constraint-based algorithms to generate optimal school timetables.',
-      category: 'Backend',
-      techStack: ['Python', 'Django', 'Genetic Algorithms', 'PostgreSQL'],
-      githubUrl: 'https://github.com/king-Mudho',
-      features: [
-        'Automated timetable generation with constraint solving',
-        'Teacher availability management',
-        'Room allocation optimization',
-        'Subject and class distribution',
-        'Conflict detection and resolution',
-        'Export to multiple formats (PDF, Excel, CSV)'
-      ]
-    },
-    {
-      id: 6,
-      title: 'Pharmacy Management System',
-      description: 'Inventory tracking, prescription management, and sales for pharmacies.',
-      fullDescription: 'Healthcare-focused system managing pharmaceutical inventory, prescriptions, and regulatory compliance.',
-      category: 'Enterprise',
-      techStack: ['Django', 'PostgreSQL', 'Bootstrap', 'Barcode Scanner'],
-      githubUrl: 'https://github.com/king-Mudho',
-      features: [
-        'Inventory management with expiry tracking',
-        'Prescription processing and verification',
-        'Drug interaction warnings',
-        'Sales and point-of-sale integration',
-        'Supplier management and procurement',
-        'Regulatory compliance reporting'
-      ]
-    }
-  ];
+  const list = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return projects.filter(
+      (p) =>
+        (filter === 'All' || p.domain === filter) &&
+        (!q || [p.title, p.tagline, p.summary, ...p.stack].join(' ').toLowerCase().includes(q)),
+    );
+  }, [filter, query]);
 
-  const categories = ['All', 'Enterprise', 'Personal', 'Backend', 'Frontend'];
+  useEffect(() => {
+    const d = dialogRef.current;
+    if (!d) return;
+    if (selected && !d.open) d.showModal();
+    if (!selected && d.open) d.close();
+  }, [selected]);
 
-  const filteredProjects = selectedCategory === 'All'
-    ? projects
-    : projects.filter(p => p.category === selectedCategory);
+  const counts = (d: string) => (d === 'All' ? projects.length : projects.filter((p) => p.domain === d).length);
 
   return (
-    <section id="projects" className="min-h-screen py-20 bg-gray-50 dark:bg-gray-900">
-      <div className="container mx-auto px-4 lg:px-8">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl md:text-5xl font-bold mb-4 dark:text-white text-gray-900">
-              Featured Projects
-            </h2>
-            <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-              A selection of enterprise systems and applications I've built to solve real-world challenges
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-3 justify-center mb-12">
-            {categories.map((category) => (
-              <button
-                key={category}
-                onClick={() => setSelectedCategory(category)}
-                className={`px-6 py-2 rounded-lg font-medium transition-all ${
-                  selectedCategory === category
-                    ? 'bg-gradient-to-r from-teal-500 to-blue-500 text-white shadow-lg'
-                    : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:shadow-md border border-gray-200 dark:border-gray-700'
-                }`}
-              >
-                {category}
-              </button>
-            ))}
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredProjects.map((project) => (
-              <div
-                key={project.id}
-                className="bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-2xl transition-all transform hover:-translate-y-1 overflow-hidden border border-gray-200 dark:border-gray-700"
-              >
-                <div className="p-6">
-                  <div className="flex items-start justify-between mb-4">
-                    <h3 className="text-xl font-bold dark:text-white text-gray-900 flex-1">
-                      {project.title}
-                    </h3>
-                    <span className="px-3 py-1 bg-teal-100 dark:bg-teal-900 text-teal-700 dark:text-teal-300 rounded-full text-xs font-semibold">
-                      {project.category}
-                    </span>
-                  </div>
-
-                  <p className="text-gray-600 dark:text-gray-400 mb-4 line-clamp-3">
-                    {project.description}
-                  </p>
-
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    {project.techStack.slice(0, 3).map((tech, index) => (
-                      <span
-                        key={index}
-                        className="px-3 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-md text-sm"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                    {project.techStack.length > 3 && (
-                      <span className="px-3 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-md text-sm">
-                        +{project.techStack.length - 3}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex gap-3">
-                    <button
-                      onClick={() => setSelectedProject(project)}
-                      className="flex-1 inline-flex items-center justify-center gap-2 bg-gradient-to-r from-teal-500 to-blue-500 text-white px-4 py-2 rounded-lg font-medium hover:shadow-lg transition-all"
-                    >
-                      <ExternalLink size={16} />
-                      Details
-                    </button>
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 bg-gray-800 dark:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium hover:bg-gray-700 dark:hover:bg-gray-600 transition-all"
-                    >
-                      <Github size={16} />
-                    </a>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+    <Section
+      id="projects"
+      index="02"
+      eyebrow="All projects"
+      title="Everything I've built."
+      intro="Public repositories link to their code. Client and company systems are marked private."
+    >
+      <div className="reveal mb-8 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label="Filter by industry">
+          {['All', ...domains].map((d) => (
+            <button
+              key={d}
+              role="tab"
+              aria-selected={filter === d}
+              onClick={() => setFilter(d)}
+              className={`shrink-0 rounded-full border px-4 py-2 text-sm transition ${
+                filter === d ? 'border-ink bg-ink text-bg' : 'border-line text-muted hover:border-ink/40 hover:text-ink'
+              }`}
+            >
+              {d} <span className="ml-1 font-mono text-[11px] opacity-60">{counts(d)}</span>
+            </button>
+          ))}
         </div>
+        <label className="relative block sm:max-w-xs xl:w-72">
+          <span className="sr-only">Search projects</span>
+          <Search size={15} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search, e.g. Django, Flutter"
+            className="w-full rounded-full border border-line bg-surface py-2.5 pl-10 pr-4 text-sm outline-none transition placeholder:text-muted focus:border-accent"
+          />
+        </label>
       </div>
 
-      {selectedProject && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-6 flex items-start justify-between">
-              <div>
-                <h3 className="text-2xl font-bold dark:text-white text-gray-900 mb-2">
-                  {selectedProject.title}
-                </h3>
-                <span className="px-3 py-1 bg-teal-100 dark:bg-teal-900 text-teal-700 dark:text-teal-300 rounded-full text-sm font-semibold">
-                  {selectedProject.category}
-                </span>
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {list.map((p) => (
+          <li key={p.slug}>
+            <button
+              onClick={() => setSelected(p)}
+              className="card group flex h-full w-full flex-col p-6 text-left transition hover:-translate-y-1 hover:border-ink/25 hover:shadow-[0_20px_50px_-30px_rgb(0_0_0/.45)]"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="eyebrow !text-[10px]">{p.domain}</span>
+                {p.isPrivate ? (
+                  <Lock size={14} className="text-muted" aria-label="Private" />
+                ) : (
+                  <ArrowUpRight size={16} className="text-muted transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
+                )}
               </div>
-              <button
-                onClick={() => setSelectedProject(null)}
-                className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
-              >
-                <X size={24} />
-              </button>
-            </div>
-
-            <div className="p-6">
-              <p className="text-lg text-gray-600 dark:text-gray-300 mb-6">
-                {selectedProject.fullDescription}
-              </p>
-
-              <h4 className="text-xl font-bold dark:text-white text-gray-900 mb-3">
-                Key Features
-              </h4>
-              <ul className="space-y-2 mb-6">
-                {selectedProject.features.map((feature, index) => (
-                  <li key={index} className="flex items-start gap-2 text-gray-600 dark:text-gray-400">
-                    <span className="text-teal-500 mt-1">•</span>
-                    {feature}
-                  </li>
-                ))}
-              </ul>
-
-              <h4 className="text-xl font-bold dark:text-white text-gray-900 mb-3">
-                Technologies Used
-              </h4>
-              <div className="flex flex-wrap gap-2 mb-6">
-                {selectedProject.techStack.map((tech, index) => (
-                  <span
-                    key={index}
-                    className="px-4 py-2 bg-gradient-to-r from-teal-500 to-blue-500 text-white rounded-lg text-sm font-medium"
-                  >
-                    {tech}
+              <h3 className="mt-5 text-xl font-medium tracking-tight">{p.title}</h3>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{p.tagline}</p>
+              <div className="mt-6 flex flex-wrap gap-1.5">
+                {p.stack.slice(0, 4).map((s) => (
+                  <span key={s} className="rounded-md bg-ink/[.05] px-2 py-1 font-mono text-[11px] text-muted">
+                    {s}
                   </span>
                 ))}
+                {p.stack.length > 4 && <span className="px-1 py-1 font-mono text-[11px] text-muted">+{p.stack.length - 4}</span>}
               </div>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {list.length === 0 && (
+        <p className="card p-10 text-center text-muted">
+          No project matches "{query}".{' '}
+          <button
+            className="link-underline text-ink"
+            onClick={() => {
+              setQuery('');
+              setFilter('All');
+            }}
+          >
+            Clear the filters
+          </button>
+        </p>
+      )}
 
-              <a
-                href={selectedProject.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-gray-800 dark:bg-gray-700 text-white px-6 py-3 rounded-lg font-semibold hover:bg-gray-700 dark:hover:bg-gray-600 transition-all"
-              >
-                <Github size={20} />
-                View on GitHub
-              </a>
+      <dialog
+        ref={dialogRef}
+        onClose={() => setSelected(null)}
+        onClick={(e) => e.target === dialogRef.current && setSelected(null)}
+        className="m-auto max-h-[90dvh] w-[min(46rem,calc(100%-2rem))] overflow-y-auto rounded-2xl border border-line bg-surface p-0 text-ink backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+        aria-labelledby="project-dialog-title"
+      >
+        {selected && (
+          <div className="p-7 sm:p-10">
+            <div className="flex items-start justify-between gap-6">
+              <div>
+                <p className="eyebrow">
+                  {selected.domain} · {selected.year}
+                </p>
+                <h3 id="project-dialog-title" className="mt-3 text-3xl font-medium tracking-tight">
+                  {selected.title}
+                </h3>
+                <p className="mt-1 text-muted">{selected.tagline}</p>
+              </div>
+              <button onClick={() => setSelected(null)} className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line transition hover:bg-ink/5" aria-label="Close">
+                <X size={16} />
+              </button>
+            </div>
+            <p className="mt-6 leading-relaxed">{selected.summary}</p>
+            <h4 className="eyebrow mt-8">Highlights</h4>
+            <ul className="mt-3 grid gap-2.5">
+              {selected.highlights.map((h) => (
+                <li key={h} className="flex gap-3 text-sm leading-relaxed">
+                  <Check size={16} className="mt-0.5 shrink-0 text-accent" />
+                  {h}
+                </li>
+              ))}
+            </ul>
+            <h4 className="eyebrow mt-8">Stack</h4>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {selected.stack.map((s) => (
+                <span key={s} className="chip">
+                  {s}
+                </span>
+              ))}
+            </div>
+            <div className="mt-9 border-t border-line pt-6">
+              <ProjectLinks p={selected} size="md" />
             </div>
           </div>
-        </div>
-      )}
-    </section>
+        )}
+      </dialog>
+    </Section>
   );
 }

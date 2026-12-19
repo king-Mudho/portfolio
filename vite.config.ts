@@ -1,20 +1,8 @@
-/* import { defineConfig } from 'vite';
+import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// https://vitejs.dev/config/
+// Served from https://king-mudho.github.io/portfolio/
 export default defineConfig({
   plugins: [react()],
-  optimizeDeps: {
-    exclude: ['lucide-react'],
-  },
+  base: '/portfolio/',
 });
-
-*/
-
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'  // or vue / vanilla plugin depending on your project
-
-export default defineConfig({
-  plugins: [react()],
-  base: '/portfolio/',  // 👈 Important: matches your GitHub repo name
-})

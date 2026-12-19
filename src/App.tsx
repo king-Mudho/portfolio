@@ -1,56 +1,35 @@
-import { useState, useEffect } from 'react';
-import Header from './components/Header';
-import Home from './components/Home';
-import Projects from './components/Projects';
-import Resume from './components/Resume';
-import Blog from './components/Blog';
 import Contact from './components/Contact';
+import Experience from './components/Experience';
+import FeaturedWork from './components/FeaturedWork';
 import Footer from './components/Footer';
+import Hero from './components/Hero';
+import Nav from './components/Nav';
+import Projects from './components/Projects';
+import Stack from './components/Stack';
+import { useActiveSection, useReveal, useTheme } from './hooks';
 
-function App() {
-  const [activeSection, setActiveSection] = useState('home');
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    const saved = localStorage.getItem('darkMode');
-    return saved ? JSON.parse(saved) : false;
-  });
+const sectionIds = ['top', 'work', 'projects', 'experience', 'stack', 'contact'];
 
-  useEffect(() => {
-    localStorage.setItem('darkMode', JSON.stringify(isDarkMode));
-    if (isDarkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [isDarkMode]);
-
-  const scrollToSection = (sectionId: string) => {
-    setActiveSection(sectionId);
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+export default function App() {
+  const { dark, toggle } = useTheme();
+  const active = useActiveSection(sectionIds);
+  useReveal();
 
   return (
-    <div className={`min-h-screen transition-colors duration-300 ${isDarkMode ? 'dark bg-gray-900' : 'bg-gray-50'}`}>
-      <Header
-        activeSection={activeSection}
-        onNavigate={scrollToSection}
-        isDarkMode={isDarkMode}
-        onToggleDarkMode={() => setIsDarkMode(!isDarkMode)}
-      />
-
+    <>
+      <a href="#work" className="sr-only z-50 rounded-full bg-accent px-4 py-2 text-accent-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+        Skip to content
+      </a>
+      <Nav active={active} dark={dark} onToggleTheme={toggle} />
       <main>
-        <Home />
+        <Hero />
+        <FeaturedWork />
         <Projects />
-        <Resume />
-        <Blog />
+        <Experience />
+        <Stack />
         <Contact />
       </main>
-
       <Footer />
-    </div>
+    </>
   );
 }
-
-export default App;
