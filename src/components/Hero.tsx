@@ -32,7 +32,7 @@ export default function Hero() {
         <div className="reveal mx-auto mt-14 w-fit rounded-full bg-white/[.08] p-8 sm:p-10" style={{ transitionDelay: '400ms' }}>
           <div className="relative grid h-56 w-56 place-items-center overflow-hidden rounded-full border-4 border-white bg-gradient-to-br from-neutral-700 to-neutral-900 shadow-[0_20px_60px_rgb(0_0_0/.6)] sm:h-72 sm:w-72">
             {hasPhoto ? (
-              <img src={photo} alt={`${profile.name}`} onError={() => setHasPhoto(false)} className="h-full w-full object-cover" />
+              <img src={photo} alt={`${profile.name} graduating from the University of Zimbabwe, Class of 2025`} onError={() => setHasPhoto(false)} className="h-full w-full object-cover" width={600} height={600} decoding="async" />
             ) : (
               <span className="text-7xl font-bold tracking-tight sm:text-8xl" aria-label={profile.name}>
                 {profile.initials}

@@ -1,7 +1,7 @@
 // All portfolio content lives here, so updating the site means editing one file.
 
 export const about = [
-  "I'm a software engineer from Harare and the founder of MudhoTech Solutions. I build complete systems, from the first specification to a deployed product, for schools, businesses, farmers and research teams.",
+  "I'm a software engineer from Harare, a University of Zimbabwe Software Engineering graduate (Class of 2025) and the founder of MudhoTech Solutions. I build complete systems, from the first specification to a deployed product, for schools, businesses, farmers and research teams.",
   'My work spans AI (a bean-disease detector with 96.9% accuracy), national research platforms, billing and HR systems, and supply-chain tools. I work mostly with React, Next.js, Django, Spring Boot and Flutter, and I care about tested, secure software that works on real networks and devices.',
 ];
 
@@ -24,7 +24,7 @@ export const profile = {
   linkedin: 'https://linkedin.com/in/danymudho',
   website: 'https://king-mudho.github.io/portfolio/',
   formspree: 'https://formspree.io/f/xwpkloaj',
-  education: 'BSc (Hons) Software Engineering, University of Zimbabwe',
+  education: 'BSc (Hons) Software Engineering, University of Zimbabwe, Class of 2025',
   languages: 'English · Shona',
 };
 
@@ -347,8 +347,8 @@ export const experience = [
     ],
   },
   {
-    period: 'Degree',
-    role: 'BSc (Hons) Software Engineering',
+    period: 'Class of 2025',
+    role: 'BSc (Hons) Software Engineering (HSE)',
     org: 'University of Zimbabwe',
     points: ['Capstone: Legume Doctor, AI detection of bean leaf diseases (96.9% accuracy)'],
   },
