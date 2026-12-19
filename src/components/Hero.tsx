@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, MapPin } from 'lucide-react';
+import { ChevronDown, Download, MapPin } from 'lucide-react';
 import { profile } from '../data/content';
 
 const photo = `${import.meta.env.BASE_URL}profile.jpg`;
@@ -39,6 +39,9 @@ export default function Hero() {
           </a>
           <a href="#contact" className="btn-outline">
             Get In Touch
+          </a>
+          <a href={`${import.meta.env.BASE_URL}Daniel-Mudhombozi-CV.pdf`} download className="btn-outline">
+            <Download size={16} /> Download CV
           </a>
         </div>
 

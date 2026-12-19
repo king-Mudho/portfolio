@@ -7,7 +7,7 @@ export const about = [
 
 export const stats = [
   { value: 17, suffix: '+', label: 'Projects Built' },
-  { value: 5, suffix: '', label: 'Industries Served' },
+  { value: 3, suffix: '+', label: 'Years Building Software' },
   { value: 2, suffix: '', label: 'Live Platforms' },
 ];
 
@@ -347,9 +347,28 @@ export const experience = [
     ],
   },
   {
-    period: 'Class of 2025',
+    period: '2024 — 2025',
+    role: 'Junior Software Developer',
+    org: 'CodeCraft Labs · Remote',
+    points: [
+      'Built reusable UI components and maintained RESTful APIs in Django',
+      'Designed the PostgreSQL schema for an inventory management system used by e-commerce startups',
+    ],
+  },
+  {
+    period: '2023 — 2024',
+    role: 'Software Developer',
+    org: 'MELSOFT (Private) Limited · Harare',
+    points: [
+      'Developed the MELSOFT School Management System',
+      'Built real estate, payroll & HR, legal practice and hospital management systems',
+      'Worked on accounting and point-of-sale solutions with Sage Pastel and QuickBooks',
+    ],
+  },
+  {
+    period: '2021 — 2025',
     role: 'BSc (Hons) Software Engineering (HSE)',
-    org: 'University of Zimbabwe',
+    org: 'University of Zimbabwe · Class of 2025',
     points: ['Capstone: Legume Doctor, AI detection of bean leaf diseases (96.9% accuracy)'],
   },
 ];
