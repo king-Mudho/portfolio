@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { CheckCircle2, Github, Linkedin, Loader2, Mail, MapPin, Send } from 'lucide-react';
+import { CheckCircle2, Github, Linkedin, Loader2, Mail, MapPin, MessageCircle, Send } from 'lucide-react';
 import { profile } from '../data/content';
 
 type Status = 'idle' | 'sending' | 'sent' | 'error';
@@ -23,11 +23,13 @@ export default function Contact() {
 
   const details = [
     { icon: Mail, text: profile.email, href: `mailto:${profile.email}` },
+    { icon: MessageCircle, text: `${profile.phone} (WhatsApp)`, href: profile.whatsapp },
     { icon: MapPin, text: profile.location },
   ];
   const socials = [
     { icon: Github, label: 'GitHub', href: profile.github },
     { icon: Linkedin, label: 'LinkedIn', href: profile.linkedin },
+    { icon: MessageCircle, label: 'WhatsApp', href: profile.whatsapp },
     { icon: Mail, label: 'Email', href: `mailto:${profile.email}` },
   ];
 
@@ -42,12 +44,25 @@ export default function Contact() {
             <p className="mt-4 text-lg leading-relaxed text-white/75">
               I'm open to full-time roles, freelance projects and new product ideas. Send me a message and I'll get back to you soon.
             </p>
+            <a
+              href={profile.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn mt-7 bg-[#25D366] text-black hover:-translate-y-0.5 hover:shadow-[0_10px_30px_-10px_rgb(37_211_102/.6)]"
+            >
+              <MessageCircle size={18} /> Chat on WhatsApp
+            </a>
             <ul className="mt-8 space-y-5">
               {details.map(({ icon: Icon, text, href }) => (
                 <li key={text} className="flex items-center gap-4 text-white/85">
                   <Icon size={20} className="shrink-0" />
                   {href ? (
-                    <a href={href} className="transition hover:text-white hover:underline">
+                    <a
+                      href={href}
+                      target={href.startsWith('http') ? '_blank' : undefined}
+                      rel="noopener noreferrer"
+                      className="transition hover:text-white hover:underline"
+                    >
                       {text}
                     </a>
                   ) : (

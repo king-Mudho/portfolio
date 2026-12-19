@@ -19,6 +19,8 @@ export const profile = {
   company: 'MudhoTech Solutions',
   location: 'Harare, Zimbabwe',
   email: 'danymudho@gmail.com',
+  phone: '+263 77 539 8749',
+  whatsapp: 'https://wa.me/263775398749?text=' + encodeURIComponent('Hi Daniel, I saw your portfolio and would like to talk.'),
   github: 'https://github.com/king-Mudho',
   githubUser: 'king-Mudho',
   linkedin: 'https://linkedin.com/in/danymudho',
