@@ -29,9 +29,13 @@ export function useReveal() {
             io.unobserve(e.target);
           }
         }),
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+      { rootMargin: '0px 0px -5% 0px', threshold: 0.01 },
     );
-    els.forEach((el) => io.observe(el));
+    els.forEach((el) => {
+      // Anything already scrolled past (e.g. after following a #link) shows at once.
+      if (el.getBoundingClientRect().bottom < 0) el.classList.add('is-visible');
+      else io.observe(el);
+    });
     return () => io.disconnect();
   });
 }

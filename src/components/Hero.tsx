@@ -93,6 +93,10 @@ export default function Hero() {
             )}
           </ul>
           {error && <p className="px-5 pb-4 text-xs text-muted">Couldn't reach GitHub right now. Showing the projects below instead.</p>}
+          <a href={profile.github} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between border-t border-line px-5 py-3 text-xs text-muted transition hover:text-ink">
+            <span>See all repositories on GitHub</span>
+            <ArrowUpRight size={14} />
+          </a>
         </aside>
       </div>
 
